@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -36,7 +35,9 @@ const Login = () => {
 
     try {
       setLoading(true);
+
       await login({ email, password });
+
       navigate("/");
     } catch (err) {
       setError(err.message || "Unable to sign in.");
@@ -81,6 +82,7 @@ const Login = () => {
               <form onSubmit={handleSubmit}>
                 <div className="auth-input">
                   <Mail size={15} />
+
                   <input
                     type="email"
                     placeholder="Email"
@@ -92,6 +94,7 @@ const Login = () => {
 
                 <div className="auth-input">
                   <LockKeyhole size={15} />
+
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
@@ -106,7 +109,11 @@ const Login = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label="Toggle password visibility"
                   >
-                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {showPassword ? (
+                      <EyeOff size={15} />
+                    ) : (
+                      <Eye size={15} />
+                    )}
                   </button>
                 </div>
 
@@ -115,8 +122,11 @@ const Login = () => {
                     <input
                       type="checkbox"
                       checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
+                      onChange={(e) =>
+                        setRememberMe(e.target.checked)
+                      }
                     />
+
                     Remember me
                   </label>
 
@@ -125,7 +135,11 @@ const Login = () => {
                   </Link>
                 </div>
 
-                {error && <p className="auth-error">{error}</p>}
+                {error && (
+                  <p className="auth-error">
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="submit"
@@ -133,13 +147,17 @@ const Login = () => {
                   disabled={loading}
                 >
                   <LogIn size={16} />
+
                   {loading ? "Signing In..." : "Log In"}
                 </button>
               </form>
 
               <footer className="auth-card-footer">
                 <span>Don't have an account?</span>
-                <Link to="/register">Create Account</Link>
+
+                <Link to="/register">
+                  Create Account
+                </Link>
               </footer>
             </div>
           </div>

@@ -9,6 +9,9 @@ import {
   Zap,
   UserPlus,
   Clock,
+  PlusCircle,
+  Printer,
+  ChartNoAxesColumnIncreasing,
 } from "lucide-react";
 
 import { api } from "../services/api";
@@ -30,8 +33,11 @@ const Dashboard = () => {
       user?.email ||
       user?.matricula ||
       "User",
-    role: user?.rol || user?.role || "USER",
+    role: String(user?.rol || user?.role || "USER").toUpperCase(),
   };
+
+  // Check if the current user is an administrator
+  const isAdmin = currentUser.role === "ADMIN";
 
   // Load computers from the API
   useEffect(() => {
@@ -92,27 +98,54 @@ const Dashboard = () => {
     },
   ];
 
-  // Quick actions
-  const quickActions = [
-    {
-      title: "View Laboratories",
-      description: "Explore available computers",
-      path: "/laboratories",
-      icon: Monitor,
-    },
-    {
-      title: "Assign Equipment",
-      description: "Request a computer",
-      path: "/laboratories",
-      icon: UserPlus,
-    },
-    {
-      title: "My Active Session",
-      description: "Check your current assignment",
-      path: "/assignments",
-      icon: Clock,
-    },
-  ];
+  // Quick actions according to the user's role
+  const quickActions = isAdmin
+    ? [
+        {
+          title: "Assign Equipment",
+          description: "Assign a computer to a user",
+          path: "/laboratories",
+          icon: Monitor,
+        },
+        {
+          title: "Register Computer",
+          description: "Manage laboratory computers",
+          path: "/admin/computers",
+          icon: PlusCircle,
+        },
+        {
+          title: "Register Peripheral",
+          description: "Manage laboratory equipment",
+          path: "/admin/peripherals",
+          icon: Printer,
+        },
+        {
+          title: "View Reports",
+          description: "View system administration",
+          path: "/admin",
+          icon: ChartNoAxesColumnIncreasing,
+        },
+      ]
+    : [
+        {
+          title: "View Laboratories",
+          description: "Explore available computers",
+          path: "/laboratories",
+          icon: Monitor,
+        },
+        {
+          title: "Assign Equipment",
+          description: "Request a computer",
+          path: "/laboratories",
+          icon: UserPlus,
+        },
+        {
+          title: "My Active Session",
+          description: "Check your current assignment",
+          path: "/assignments",
+          icon: Clock,
+        },
+      ];
 
   return (
     <div className="dashboard-content">
@@ -123,8 +156,9 @@ const Dashboard = () => {
           <h2>Welcome, {currentUser.name}!</h2>
 
           <p>
-            Manage laboratories, equipment and assignments from a
-            single place.
+            {isAdmin
+              ? "Manage laboratories, equipment and assignments from a single place."
+              : "Explore available computers and manage your equipment assignments."}
           </p>
         </div>
 

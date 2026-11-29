@@ -1,5 +1,4 @@
-﻿
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Monitor,
@@ -9,6 +8,7 @@ import {
   Eye,
   EyeOff,
   UserPlus,
+  IdCard,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +21,7 @@ const Register = () => {
 
   const [formData, setFormData] = useState({
     nombre: "",
+    matricula: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -32,19 +33,30 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
+    if (error) {
+      setError("");
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
+    const nombre = formData.nombre.trim();
+    const matricula = formData.matricula.trim();
+    const email = formData.email.trim();
+
     if (
-      !formData.nombre ||
-      !formData.email ||
+      !nombre ||
+      !matricula ||
+      !email ||
       !formData.password ||
       !formData.confirmPassword
     ) {
@@ -60,16 +72,42 @@ const Register = () => {
     try {
       setLoading(true);
 
-      // Confirmar despu├⌐s los campos exactos que requiere la API
       await register({
-        nombre: formData.nombre,
-        email: formData.email,
+        nombre,
+        matricula,
+        email,
         password: formData.password,
       });
 
-      navigate("/login");
+      navigate("/login", {
+        replace: true,
+        state: {
+          message: "Account created successfully. Please log in.",
+        },
+      });
     } catch (err) {
-      setError(err.message || "Unable to create your account.");
+      console.error("Registration error:", {
+        status: err.status,
+        message: err.message,
+        code: err.code,
+        errors: err.errors,
+      });
+
+      const validationErrors = Array.isArray(err.errors)
+        ? err.errors
+            .map((item) =>
+              typeof item === "string"
+                ? item
+                : item.message || item.msg || JSON.stringify(item)
+            )
+            .join(", ")
+        : "";
+
+      setError(
+        validationErrors ||
+          err.message ||
+          "Unable to create your account."
+      );
     } finally {
       setLoading(false);
     }
@@ -109,19 +147,39 @@ const Register = () => {
               </header>
 
               <form onSubmit={handleSubmit}>
+                {/* Full Name */}
                 <div className="auth-input">
                   <UserRound size={15} />
+
                   <input
+                    type="text"
                     name="nombre"
                     placeholder="Full Name"
                     value={formData.nombre}
                     onChange={handleChange}
                     autoComplete="name"
+                    required
                   />
                 </div>
 
+                {/* Student ID */}
+                <div className="auth-input">
+                  <IdCard size={15} />
+
+                  <input
+                    type="text"
+                    name="matricula"
+                    placeholder="Student ID"
+                    value={formData.matricula}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Email */}
                 <div className="auth-input">
                   <Mail size={15} />
+
                   <input
                     type="email"
                     name="email"
@@ -129,11 +187,14 @@ const Register = () => {
                     value={formData.email}
                     onChange={handleChange}
                     autoComplete="email"
+                    required
                   />
                 </div>
 
+                {/* Password */}
                 <div className="auth-input">
                   <LockKeyhole size={15} />
+
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
@@ -141,20 +202,29 @@ const Register = () => {
                     value={formData.password}
                     onChange={handleChange}
                     autoComplete="new-password"
+                    required
                   />
 
                   <button
                     type="button"
                     className="password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() =>
+                      setShowPassword((current) => !current)
+                    }
                     aria-label="Toggle password visibility"
                   >
-                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {showPassword ? (
+                      <EyeOff size={15} />
+                    ) : (
+                      <Eye size={15} />
+                    )}
                   </button>
                 </div>
 
+                {/* Confirm Password */}
                 <div className="auth-input">
                   <LockKeyhole size={15} />
+
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
@@ -162,15 +232,16 @@ const Register = () => {
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     autoComplete="new-password"
+                    required
                   />
 
                   <button
                     type="button"
                     className="password-toggle"
                     onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
+                      setShowConfirmPassword((current) => !current)
                     }
-                    aria-label="Toggle password visibility"
+                    aria-label="Toggle confirm password visibility"
                   >
                     {showConfirmPassword ? (
                       <EyeOff size={15} />
@@ -180,7 +251,11 @@ const Register = () => {
                   </button>
                 </div>
 
-                {error && <p className="auth-error">{error}</p>}
+                {error && (
+                  <p className="auth-error" role="alert">
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="submit"

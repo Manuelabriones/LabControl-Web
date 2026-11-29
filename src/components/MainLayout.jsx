@@ -1,5 +1,11 @@
 
-import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
 import {
   Monitor,
   LayoutDashboard,
@@ -9,6 +15,10 @@ import {
   Bell,
   UserRound,
   LogOut,
+  Computer,
+  Keyboard,
+  ClipboardList,
+  ShieldCheck,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -25,17 +35,19 @@ const MainLayout = () => {
     user?.email ||
     "LabControl User";
 
-  const isAdmin =
-    user?.role === "ADMIN" || user?.rol === "ADMIN";
+  const userRole = String(user?.rol || user?.role || "")
+    .toUpperCase();
+
+  const isAdmin = userRole === "ADMIN";
 
   // Títulos dinámicos según la pantalla actual.
   const pageTitles = {
     "/": {
-      title: "Home",
+      title: "Dashboard",
       subtitle: "System Dashboard",
     },
     "/laboratories": {
-      title: "Laboratories",
+      title: "Computers",
       subtitle: "Explore available computers",
     },
     "/assignments": {
@@ -45,6 +57,26 @@ const MainLayout = () => {
     "/profile": {
       title: "My Profile",
       subtitle: "Account Information",
+    },
+    "/admin": {
+      title: "Admin Dashboard",
+      subtitle: "Laboratory management overview",
+    },
+    "/admin/computers": {
+      title: "Register Computers",
+      subtitle: "Manage laboratory computers",
+    },
+    "/admin/peripherals": {
+      title: "Register Peripherals",
+      subtitle: "Manage laboratory equipment",
+    },
+    "/admin/assignments": {
+      title: "Assignment Monitor",
+      subtitle: "Monitor active equipment assignments",
+    },
+    "/admin/users": {
+      title: "User Management",
+      subtitle: "Manage system users and roles",
     },
   };
 
@@ -62,6 +94,9 @@ const MainLayout = () => {
     navigate("/profile");
   };
 
+  const linkClass = ({ isActive }) =>
+    `sidebar-link ${isActive ? "active" : ""}`;
+
   return (
     <div className="app-layout">
 
@@ -75,12 +110,11 @@ const MainLayout = () => {
 
         <nav className="sidebar-nav">
 
+          {/* General navigation */}
           <NavLink
             to="/"
             end
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
+            className={linkClass}
           >
             <LayoutDashboard size={19} />
             <span>Dashboard</span>
@@ -88,44 +122,79 @@ const MainLayout = () => {
 
           <NavLink
             to="/laboratories"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
+            className={linkClass}
           >
             <Box size={19} />
             <span>Computers</span>
           </NavLink>
 
-          <NavLink
-            to="/assignments"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <Clock size={19} />
-            <span>My Session</span>
-          </NavLink>
+          {/* My Session is only available for regular users */}
+          {!isAdmin && (
+            <NavLink
+              to="/assignments"
+              className={linkClass}
+            >
+              <Clock size={19} />
+              <span>My Session</span>
+            </NavLink>
+          )}
 
           <NavLink
             to="/profile"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
+            className={linkClass}
           >
             <UserRound size={19} />
             <span>My Profile</span>
           </NavLink>
 
+          {/* Administrator navigation */}
           {isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? "active" : ""}`
-              }
-            >
-              <Users size={19} />
-              <span>Administrator</span>
-            </NavLink>
+            <>
+              <div className="sidebar-section-title">
+                ADMINISTRATION
+              </div>
+
+              <NavLink
+                to="/admin"
+                end
+                className={linkClass}
+              >
+                <ShieldCheck size={19} />
+                <span>Admin Dashboard</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/computers"
+                className={linkClass}
+              >
+                <Computer size={19} />
+                <span>Register Computers</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/peripherals"
+                className={linkClass}
+              >
+                <Keyboard size={19} />
+                <span>Register Peripherals</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/assignments"
+                className={linkClass}
+              >
+                <ClipboardList size={19} />
+                <span>Assignment Monitor</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/users"
+                className={linkClass}
+              >
+                <Users size={19} />
+                <span>User Management</span>
+              </NavLink>
+            </>
           )}
 
         </nav>
@@ -138,8 +207,13 @@ const MainLayout = () => {
           </div>
 
           <div className="sidebar-user-info">
-            <strong title={displayName}>{displayName}</strong>
-            <span>{isAdmin ? "Administrator" : "User"}</span>
+            <strong title={displayName}>
+              {displayName}
+            </strong>
+
+            <span>
+              {isAdmin ? "Administrator" : "User"}
+            </span>
           </div>
 
           <button

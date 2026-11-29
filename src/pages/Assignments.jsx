@@ -25,14 +25,16 @@ const Assignments = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Obtener las asignaciones del usuario autenticado.
+  // Obtener las asignaciones activas del usuario autenticado.
   const loadAssignment = async () => {
     try {
       setLoading(true);
       setError("");
 
-      // Consultar las asignaciones del usuario.
-      const data = await api("/api/labs/assignments");
+      // Consultar únicamente las asignaciones que siguen activas.
+      const data = await api(
+        "/api/labs/assignments?estatus=ASIGNADA"
+      );
 
       const list = Array.isArray(data)
         ? data
@@ -64,7 +66,9 @@ const Assignments = () => {
     if (!assignment) return;
 
     if (reportIssue && issueDescription.trim().length < 5) {
-      setError("Please describe the issue with at least 5 characters.");
+      setError(
+        "Please describe the issue with at least 5 characters."
+      );
       return;
     }
 
@@ -159,7 +163,10 @@ const Assignments = () => {
 
       {loading ? (
         <div className="session-empty">
-          <RefreshCw className="session-loading-icon" size={30} />
+          <RefreshCw
+            className="session-loading-icon"
+            size={30}
+          />
           <p>Loading active session...</p>
         </div>
       ) : !assignment ? (
@@ -224,13 +231,17 @@ const Assignments = () => {
               <div className="session-detail-row">
                 <BookOpen size={18} />
                 <span>Subject:</span>
-                <strong>{assignment.materia || "N/A"}</strong>
+                <strong>
+                  {assignment.materia || "N/A"}
+                </strong>
               </div>
 
               <div className="session-detail-row">
                 <CalendarDays size={18} />
                 <span>Start Time:</span>
-                <strong>{formatStartTime(startTime)}</strong>
+                <strong>
+                  {formatStartTime(startTime)}
+                </strong>
               </div>
 
               <div className="session-detail-row">

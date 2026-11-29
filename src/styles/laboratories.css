@@ -2,7 +2,7 @@
 /* =========================================
    LABCONTROL - COMPUTER LABORATORIES
    Figma design
-   ========================================= */
+========================================= */
 
 .laboratories-page {
   min-height: 100%;
@@ -14,7 +14,7 @@
 
 /* =========================================
    PAGE HEADER
-   ========================================= */
+========================================= */
 
 .laboratories-header {
   margin-bottom: 16px;
@@ -43,7 +43,7 @@
 
 /* =========================================
    MAIN PANEL
-   ========================================= */
+========================================= */
 
 .laboratories-panel {
   padding: 14px;
@@ -55,7 +55,7 @@
 
 /* =========================================
    LABORATORY SELECTOR
-   ========================================= */
+========================================= */
 
 .laboratory-selector {
   margin-bottom: 12px;
@@ -119,7 +119,7 @@
 
 /* =========================================
    STATUS STATISTICS
-   ========================================= */
+========================================= */
 
 .laboratory-statistics {
   display: grid;
@@ -187,7 +187,7 @@
 
 /* =========================================
    COMPUTER GRID
-   ========================================= */
+========================================= */
 
 .laboratory-computer-grid {
   display: grid;
@@ -202,8 +202,7 @@
   gap: 9px;
   min-width: 0;
   min-height: 82px;
-  padding: 9px;
-  padding-bottom: 23px;
+  padding: 9px 9px 23px;
   background: #FFFFFF;
   border: 1px solid #E0E7F0;
   border-radius: 8px;
@@ -218,7 +217,7 @@
 
 /* =========================================
    COMPUTER ICON
-   ========================================= */
+========================================= */
 
 .computer-card-icon {
   display: flex;
@@ -234,7 +233,7 @@
 
 /* =========================================
    COMPUTER INFORMATION
-   ========================================= */
+========================================= */
 
 .computer-card-information {
   display: flex;
@@ -267,7 +266,7 @@
 
 /* =========================================
    COMPUTER STATUS
-   ========================================= */
+========================================= */
 
 .computer-card-status {
   position: absolute;
@@ -304,7 +303,7 @@
 
 /* =========================================
    LOADING, ERROR AND EMPTY STATES
-   ========================================= */
+========================================= */
 
 .laboratory-message {
   grid-column: 1 / -1;
@@ -333,8 +332,8 @@
 }
 
 /* =========================================
-   RESPONSIVE
-   ========================================= */
+   RESPONSIVE - LABORATORIES
+========================================= */
 
 @media (max-width: 950px) {
   .laboratory-computer-grid {
@@ -376,5 +375,192 @@
 
   .laboratory-computer-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   ASSIGN COMPUTER MODAL
+========================================= */
+
+.assignment-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 20px !important;
+  background: rgba(15, 30, 52, 0.55) !important;
+  box-sizing: border-box !important;
+}
+
+.assignment-modal,
+.assignment-modal * {
+  box-sizing: border-box;
+}
+
+.assignment-modal {
+  width: 100% !important;
+  max-width: 560px !important;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 30px !important;
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18) !important;
+}
+
+.assignment-modal-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  margin-bottom: 24px !important;
+}
+
+.assignment-modal-header h2 {
+  margin: 0 0 6px !important;
+  color: #142D4E !important;
+  font-size: 23px !important;
+  font-weight: 700 !important;
+}
+
+.assignment-modal-header p {
+  margin: 0 !important;
+  color: #8290A5 !important;
+  font-size: 14px !important;
+}
+
+.assignment-modal-close {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background: #F1F5F9 !important;
+  color: #64748B !important;
+  cursor: pointer !important;
+}
+
+.assignment-selected-computer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 16px !important;
+  margin-bottom: 24px !important;
+  border: 1px solid #DCE5F0 !important;
+  border-radius: 10px !important;
+  background: #F5F8FC !important;
+  color: #142D4E !important;
+}
+
+.assignment-selected-computer > div {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+.assignment-selected-computer strong {
+  font-size: 15px !important;
+  color: #142D4E !important;
+}
+
+.assignment-selected-computer span {
+  font-size: 13px !important;
+  color: #8290A5 !important;
+}
+
+.assignment-modal .assignment-form-group {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  margin-bottom: 20px !important;
+}
+
+.assignment-modal .assignment-form-group label {
+  display: block !important;
+  color: #34445D !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.assignment-modal .assignment-form-group input,
+.assignment-modal .assignment-form-group select {
+  display: block !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 0 14px !important;
+  border: 1px solid #D7E0ED !important;
+  border-radius: 9px !important;
+  background: #FFFFFF !important;
+  color: #26364D !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  outline: none !important;
+}
+
+.assignment-modal .assignment-form-group input:focus,
+.assignment-modal .assignment-form-group select:focus {
+  border-color: #1971C2 !important;
+  box-shadow: 0 0 0 3px rgba(25, 113, 194, 0.12) !important;
+}
+
+.assignment-modal-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-top: 28px !important;
+}
+
+.assignment-modal-actions button {
+  min-height: 46px !important;
+  padding: 0 20px !important;
+  border-radius: 9px !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.assignment-modal-actions .assignment-cancel-button {
+  border: 1px solid #D7E0ED !important;
+  background: #FFFFFF !important;
+  color: #52627A !important;
+}
+
+.assignment-modal-actions .assignment-submit-button {
+  border: 1px solid #1971C2 !important;
+  background: #1971C2 !important;
+  color: #FFFFFF !important;
+}
+
+.assignment-modal-actions button:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* =========================================
+   RESPONSIVE - ASSIGNMENT MODAL
+========================================= */
+
+@media (max-width: 600px) {
+  .assignment-modal {
+    padding: 22px !important;
+  }
+
+  .assignment-modal-header h2 {
+    font-size: 20px !important;
+  }
+
+  .assignment-modal-actions {
+    flex-direction: column-reverse !important;
+  }
+
+  .assignment-modal-actions button {
+    width: 100% !important;
   }
 }

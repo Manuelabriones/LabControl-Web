@@ -7,23 +7,33 @@ import {
   CheckCircle,
   XCircle,
   Wrench,
+  X,
+  RefreshCw,
 } from "lucide-react";
 
 import { api } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "../styles/laboratories.css";
 
+// Only laboratories returned by the API are allowed.
+const allowedLabs = ["Lab-A", "Lab-B", "Redes"];
+
 const Laboratories = () => {
+  const { user } = useAuth();
+
   const [computers, setComputers] = useState([]);
   const [laboratories, setLaboratories] = useState([]);
   const [selectedLab, setSelectedLab] = useState("Lab-A");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  // Display names used by the Figma design
-  const displayNames = {
-    Redes: "Networks",
-    Networks: "Networks",
-  };
+  // Estado del modal de asignación
+  const [selectedComputer, setSelectedComputer] = useState(null);
+  const [materia, setMateria] = useState("");
+  const [horasUso, setHorasUso] = useState("2");
+  const [assigning, setAssigning] = useState(false);
 
   // Load computers and laboratories from the API
   const loadData = async () => {
@@ -44,28 +54,33 @@ const Laboratories = () => {
         ? labData
         : labData.laboratorios || labData.labs || labData.data || [];
 
+      // Keep only the laboratories returned by the API.
       const normalizedLabs = labList
         .map((lab) =>
           typeof lab === "string"
             ? lab
             : lab.nombre || lab.laboratorio
         )
-        .filter(Boolean);
+        .filter((lab) => allowedLabs.includes(lab));
 
       setComputers(computerList);
       setLaboratories(normalizedLabs);
 
-      // Select the first laboratory returned by the API
+      // Select the first available laboratory.
       if (normalizedLabs.length > 0) {
         setSelectedLab((current) =>
           normalizedLabs.includes(current)
             ? current
             : normalizedLabs[0]
         );
+      } else {
+        setSelectedLab("");
       }
     } catch (err) {
       console.error("Error loading laboratories:", err);
-      setError(err.message || "Unable to load computer laboratories.");
+      setError(
+        err.message || "Unable to load computer laboratories."
+      );
     } finally {
       setLoading(false);
     }
@@ -134,17 +149,112 @@ const Laboratories = () => {
 
   // Laboratory selector icons
   const getLabIcon = (lab) => {
-    const name = displayNames[lab] || lab;
-
-    if (name === "Networks") {
+    if (lab === "Redes") {
       return Layers;
     }
 
     return Monitor;
   };
 
+  // Open assignment modal
+  const handleSelectComputer = (computer) => {
+    if (computer.estatus !== "DISPONIBLE") return;
+
+    setSelectedComputer(computer);
+    setMateria("");
+    setHorasUso("2");
+    setError("");
+    setSuccess("");
+  };
+
+  // Close assignment modal
+  const closeAssignmentModal = () => {
+    if (assigning) return;
+
+    setSelectedComputer(null);
+    setMateria("");
+    setHorasUso("2");
+  };
+
+  // Create computer assignment
+  const handleAssignment = async (event) => {
+    event.preventDefault();
+
+    if (!selectedComputer) return;
+
+    if (!materia.trim()) {
+      setError("Please enter the subject.");
+      return;
+    }
+
+    const parsedHours = Number(horasUso);
+
+    if (
+      !Number.isInteger(parsedHours) ||
+      parsedHours < 1 ||
+      parsedHours > 12
+    ) {
+      setError("Usage time must be between 1 and 12 hours.");
+      return;
+    }
+
+    const userId = user?.id ?? user?.userId;
+
+    if (userId === undefined || userId === null) {
+      setError("Could not identify the authenticated user.");
+      return;
+    }
+
+    try {
+      setAssigning(true);
+      setError("");
+      setSuccess("");
+
+      await api("/api/labs/assignments", {
+        method: "POST",
+        body: JSON.stringify({
+          computerId: selectedComputer.id,
+          userId,
+          materia: materia.trim(),
+          horasUso: parsedHours,
+        }),
+      });
+
+      setSuccess(
+        `Computer ${selectedComputer.numeroInventario} assigned successfully!`
+      );
+
+      setSelectedComputer(null);
+      setMateria("");
+      setHorasUso("2");
+
+      await loadData();
+    } catch (err) {
+      console.error("Error assigning computer:", err);
+      setError(
+        err.message || "Could not assign the selected computer."
+      );
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   return (
     <div className="laboratories-page">
+
+      {/* Success and error messages */}
+      {success && (
+        <div className="laboratory-feedback success">
+          {success}
+        </div>
+      )}
+
+      {error && (
+        <div className="laboratory-feedback error">
+          {error}
+        </div>
+      )}
+
       {/* Laboratory selector and catalog */}
       <section className="laboratories-panel">
 
@@ -158,7 +268,6 @@ const Laboratories = () => {
           <div className="laboratory-tabs">
             {laboratories.map((lab) => {
               const Icon = getLabIcon(lab);
-              const displayName = displayNames[lab] || lab;
 
               return (
                 <button
@@ -170,7 +279,7 @@ const Laboratories = () => {
                   onClick={() => setSelectedLab(lab)}
                 >
                   <Icon size={16} />
-                  <span>{displayName}</span>
+                  <span>{lab}</span>
                 </button>
               );
             })}
@@ -217,9 +326,10 @@ const Laboratories = () => {
         <div className="laboratory-computer-grid">
           {loading ? (
             <div className="laboratory-message">
+              <RefreshCw size={20} />
               Loading computers...
             </div>
-          ) : error ? (
+          ) : error && computers.length === 0 ? (
             <div className="laboratory-message laboratory-error">
               <p>{error}</p>
 
@@ -235,11 +345,32 @@ const Laboratories = () => {
             filteredComputers.map((computer) => {
               const status = getStatus(computer.estatus);
               const StatusIcon = status.icon;
+              const isAvailable =
+                computer.estatus === "DISPONIBLE";
 
               return (
                 <article
-                  className="laboratory-computer-card"
+                  className={`laboratory-computer-card ${
+                    isAvailable ? "computer-selectable" : ""
+                  }`}
                   key={computer.id}
+                  role={isAvailable ? "button" : undefined}
+                  tabIndex={isAvailable ? 0 : undefined}
+                  aria-label={
+                    isAvailable
+                      ? `Assign ${computer.numeroInventario}`
+                      : undefined
+                  }
+                  onClick={() => handleSelectComputer(computer)}
+                  onKeyDown={(event) => {
+                    if (
+                      isAvailable &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      handleSelectComputer(computer);
+                    }
+                  }}
                 >
                   <div className="computer-card-icon">
                     <Monitor size={27} strokeWidth={1.8} />
@@ -254,8 +385,7 @@ const Laboratories = () => {
                     </p>
 
                     <p className="computer-laboratory-name">
-                      {displayNames[computer.laboratorio] ||
-                        computer.laboratorio}
+                      {computer.laboratorio}
                     </p>
                   </div>
 
@@ -271,6 +401,117 @@ const Laboratories = () => {
           )}
         </div>
       </section>
+
+      {/* Computer assignment modal */}
+      {selectedComputer && (
+        <div
+          className="assignment-modal-overlay"
+          onClick={closeAssignmentModal}
+        >
+          <section
+            className="assignment-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assignment-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="assignment-modal-header">
+              <div>
+                <h2 id="assignment-modal-title">
+                  Assign Computer
+                </h2>
+                <p>Enter your assignment information.</p>
+              </div>
+
+              <button
+                type="button"
+                className="assignment-modal-close"
+                onClick={closeAssignmentModal}
+                disabled={assigning}
+                aria-label="Close modal"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="assignment-selected-computer">
+              <Monitor size={27} />
+
+              <div>
+                <strong>
+                  {selectedComputer.numeroInventario}
+                </strong>
+                <span>{selectedComputer.laboratorio}</span>
+              </div>
+            </div>
+
+            <form onSubmit={handleAssignment}>
+              <div className="assignment-form-group">
+                <label htmlFor="assignment-subject">
+                  Subject
+                </label>
+
+                <input
+                  id="assignment-subject"
+                  type="text"
+                  placeholder="Example: Web Development"
+                  value={materia}
+                  onChange={(event) =>
+                    setMateria(event.target.value)
+                  }
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className="assignment-form-group">
+                <label htmlFor="assignment-hours">
+                  Usage Time
+                </label>
+
+                <select
+                  id="assignment-hours"
+                  value={horasUso}
+                  onChange={(event) =>
+                    setHorasUso(event.target.value)
+                  }
+                  required
+                >
+                  {Array.from({ length: 12 }, (_, index) => (
+                    <option
+                      key={index + 1}
+                      value={index + 1}
+                    >
+                      {index + 1} {index === 0 ? "hour" : "hours"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="assignment-modal-actions">
+                <button
+                  type="button"
+                  className="assignment-cancel-button"
+                  onClick={closeAssignmentModal}
+                  disabled={assigning}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="assignment-submit-button"
+                  disabled={assigning}
+                >
+                  {assigning
+                    ? "Assigning..."
+                    : "Confirm Assignment"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
