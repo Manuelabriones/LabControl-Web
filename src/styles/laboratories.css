@@ -1,5 +1,4 @@
-﻿
-/* =========================================
+﻿/* =========================================
    LABCONTROL - COMPUTER LABORATORIES
    Figma design
 ========================================= */
@@ -382,7 +381,7 @@
    ASSIGN COMPUTER MODAL
 ========================================= */
 
-.assignment-modal-overlay {
+.lab-assignment-modal-overlay {
   position: fixed !important;
   inset: 0 !important;
   z-index: 1000 !important;
@@ -394,12 +393,12 @@
   box-sizing: border-box !important;
 }
 
-.assignment-modal,
-.assignment-modal * {
+.lab-assignment-modal,
+.lab-assignment-modal * {
   box-sizing: border-box;
 }
 
-.assignment-modal {
+.lab-assignment-modal {
   width: 100% !important;
   max-width: 560px !important;
   max-height: calc(100vh - 40px);
@@ -410,27 +409,27 @@
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18) !important;
 }
 
-.assignment-modal-header {
+.lab-assignment-modal-header {
   display: flex !important;
   justify-content: space-between !important;
   align-items: flex-start !important;
   margin-bottom: 24px !important;
 }
 
-.assignment-modal-header h2 {
+.lab-assignment-modal-header h2 {
   margin: 0 0 6px !important;
   color: #142D4E !important;
   font-size: 23px !important;
   font-weight: 700 !important;
 }
 
-.assignment-modal-header p {
+.lab-assignment-modal-header p {
   margin: 0 !important;
   color: #8290A5 !important;
   font-size: 14px !important;
 }
 
-.assignment-modal-close {
+.lab-assignment-modal-close {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -444,7 +443,7 @@
   cursor: pointer !important;
 }
 
-.assignment-selected-computer {
+.lab-assignment-selected-computer {
   display: flex !important;
   align-items: center !important;
   gap: 14px !important;
@@ -456,23 +455,23 @@
   color: #142D4E !important;
 }
 
-.assignment-selected-computer > div {
+.lab-assignment-selected-computer > div {
   display: flex !important;
   flex-direction: column !important;
   gap: 5px !important;
 }
 
-.assignment-selected-computer strong {
+.lab-assignment-selected-computer strong {
   font-size: 15px !important;
   color: #142D4E !important;
 }
 
-.assignment-selected-computer span {
+.lab-assignment-selected-computer span {
   font-size: 13px !important;
   color: #8290A5 !important;
 }
 
-.assignment-modal .assignment-form-group {
+.lab-assignment-modal .lab-assignment-form-group {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -480,15 +479,15 @@
   margin-bottom: 20px !important;
 }
 
-.assignment-modal .assignment-form-group label {
+.lab-assignment-modal .lab-assignment-form-group label {
   display: block !important;
   color: #34445D !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
 
-.assignment-modal .assignment-form-group input,
-.assignment-modal .assignment-form-group select {
+.lab-assignment-modal .lab-assignment-form-group input,
+.lab-assignment-modal .lab-assignment-form-group select {
   display: block !important;
   width: 100% !important;
   min-height: 48px !important;
@@ -502,13 +501,13 @@
   outline: none !important;
 }
 
-.assignment-modal .assignment-form-group input:focus,
-.assignment-modal .assignment-form-group select:focus {
+.lab-assignment-modal .lab-assignment-form-group input:focus,
+.lab-assignment-modal .lab-assignment-form-group select:focus {
   border-color: #1971C2 !important;
   box-shadow: 0 0 0 3px rgba(25, 113, 194, 0.12) !important;
 }
 
-.assignment-modal-actions {
+.lab-assignment-modal-actions {
   display: flex !important;
   justify-content: flex-end !important;
   align-items: center !important;
@@ -516,7 +515,7 @@
   margin-top: 28px !important;
 }
 
-.assignment-modal-actions button {
+.lab-assignment-modal-actions button {
   min-height: 46px !important;
   padding: 0 20px !important;
   border-radius: 9px !important;
@@ -526,19 +525,19 @@
   cursor: pointer !important;
 }
 
-.assignment-modal-actions .assignment-cancel-button {
+.lab-assignment-modal-actions .lab-assignment-cancel-button {
   border: 1px solid #D7E0ED !important;
   background: #FFFFFF !important;
   color: #52627A !important;
 }
 
-.assignment-modal-actions .assignment-submit-button {
+.lab-assignment-modal-actions .lab-assignment-submit-button {
   border: 1px solid #1971C2 !important;
   background: #1971C2 !important;
   color: #FFFFFF !important;
 }
 
-.assignment-modal-actions button:disabled {
+.lab-assignment-modal-actions button:disabled {
   opacity: 0.6 !important;
   cursor: not-allowed !important;
 }
@@ -548,19 +547,19 @@
 ========================================= */
 
 @media (max-width: 600px) {
-  .assignment-modal {
+  .lab-assignment-modal {
     padding: 22px !important;
   }
 
-  .assignment-modal-header h2 {
+  .lab-assignment-modal-header h2 {
     font-size: 20px !important;
   }
 
-  .assignment-modal-actions {
+  .lab-assignment-modal-actions {
     flex-direction: column-reverse !important;
   }
 
-  .assignment-modal-actions button {
+  .lab-assignment-modal-actions button {
     width: 100% !important;
   }
 }

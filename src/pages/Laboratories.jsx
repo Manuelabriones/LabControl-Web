@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Monitor,
@@ -405,17 +404,17 @@ const Laboratories = () => {
       {/* Computer assignment modal */}
       {selectedComputer && (
         <div
-          className="assignment-modal-overlay"
+          className="lab-assignment-modal-overlay"
           onClick={closeAssignmentModal}
         >
           <section
-            className="assignment-modal"
+            className="lab-assignment-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="assignment-modal-title"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="assignment-modal-header">
+            <div className="lab-assignment-modal-header">
               <div>
                 <h2 id="assignment-modal-title">
                   Assign Computer
@@ -425,7 +424,7 @@ const Laboratories = () => {
 
               <button
                 type="button"
-                className="assignment-modal-close"
+                className="lab-assignment-modal-close"
                 onClick={closeAssignmentModal}
                 disabled={assigning}
                 aria-label="Close modal"
@@ -434,7 +433,7 @@ const Laboratories = () => {
               </button>
             </div>
 
-            <div className="assignment-selected-computer">
+            <div className="lab-assignment-selected-computer">
               <Monitor size={27} />
 
               <div>
@@ -446,7 +445,7 @@ const Laboratories = () => {
             </div>
 
             <form onSubmit={handleAssignment}>
-              <div className="assignment-form-group">
+              <div className="lab-assignment-form-group">
                 <label htmlFor="assignment-subject">
                   Subject
                 </label>
@@ -464,7 +463,7 @@ const Laboratories = () => {
                 />
               </div>
 
-              <div className="assignment-form-group">
+              <div className="lab-assignment-form-group">
                 <label htmlFor="assignment-hours">
                   Usage Time
                 </label>
@@ -488,10 +487,10 @@ const Laboratories = () => {
                 </select>
               </div>
 
-              <div className="assignment-modal-actions">
+              <div className="lab-assignment-modal-actions">
                 <button
                   type="button"
-                  className="assignment-cancel-button"
+                  className="lab-assignment-cancel-button"
                   onClick={closeAssignmentModal}
                   disabled={assigning}
                 >
@@ -500,7 +499,7 @@ const Laboratories = () => {
 
                 <button
                   type="submit"
-                  className="assignment-submit-button"
+                  className="lab-assignment-submit-button"
                   disabled={assigning}
                 >
                   {assigning
