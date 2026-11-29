@@ -1,16 +1,130 @@
-# React + Vite
+# LabControl-Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Sistema web para la administración y control de laboratorios de cómputo de la **Universidad Tecnológica El Retoño (UTR)**.
 
-Currently, two official plugins are available:
+LabControl permite gestionar laboratorios, computadoras, periféricos y asignaciones de equipos mediante una interfaz web moderna, organizada y adaptable.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Descripción del proyecto
 
-## React Compiler
+LabControl-Web es una aplicación SPA (Single Page Application) desarrollada con React y Vite. Consume una API REST compartida con la aplicación móvil del proyecto LabControl.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+El sistema cuenta con funcionalidades para usuarios y administradores, facilitando la gestión y supervisión de los recursos tecnológicos de los laboratorios.
 
-## Expanding the Oxlint configuration
+## Funcionalidades principales
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Usuarios
+- Inicio de sesión y registro.
+- Visualización de laboratorios disponibles.
+- Consulta de computadoras y su estado.
+- Asignación de equipos.
+- Consulta y liberación de sesiones activas.
+- Administración del perfil de usuario.
+
+### Administradores
+- Panel principal de administración.
+- Gestión de computadoras.
+- Gestión de periféricos.
+- Supervisión de asignaciones.
+- Gestión de usuarios.
+
+## Tecnologías utilizadas
+
+| Tecnología | Uso |
+|---|---|
+| React | Desarrollo de interfaces |
+| Vite | Herramienta de desarrollo y compilación |
+| JavaScript | Lógica de la aplicación |
+| React Router | Navegación entre páginas |
+| Lucide React | Iconografía |
+| CSS3 | Diseño y estilos |
+| REST API | Comunicación con el backend |
+| JWT | Autenticación y protección de sesiones |
+
+## Requisitos previos
+
+- Node.js
+- npm
+- Git
+
+## Instalación
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone https://github.com/Manuelabriones/LabControl-Web.git
+   ```
+
+2. Entrar al directorio:
+
+   ```bash
+   cd LabControl-Web
+   ```
+
+3. Instalar dependencias:
+
+   ```bash
+   npm install
+   ```
+
+4. Configurar las variables de entorno necesarias en un archivo `.env`.
+
+5. Ejecutar el servidor de desarrollo:
+
+   ```bash
+   npm run dev
+   ```
+
+## Scripts disponibles
+
+```bash
+npm run dev
+```
+Inicia el servidor de desarrollo.
+
+```bash
+npm run build
+```
+Genera la versión de producción.
+
+```bash
+npm run lint
+```
+Ejecuta la revisión estática del código.
+
+```bash
+npm run preview
+```
+Permite visualizar la compilación de producción.
+
+## Estructura general
+
+```text
+LabControl-Web/
+├── public/
+├── src/
+│   ├── components/
+│   ├── config/
+│   ├── context/
+│   ├── pages/
+│   ├── services/
+│   └── styles/
+├── .env.example
+├── .gitignore
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## Proyecto académico
+
+**Universidad:** Universidad Tecnológica El Retoño (UTR)
+
+**Carrera:** Ingeniería en Desarrollo y Gestión de Software
+
+**Proyecto:** LabControl
+
+**Aplicación:** Web
+
+---
+
+Desarrollado como parte del proyecto académico LabControl.
