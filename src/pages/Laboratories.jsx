@@ -8,6 +8,7 @@ import {
   Wrench,
   X,
   RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 
 import { api } from "../services/api";
@@ -34,16 +35,46 @@ const Laboratories = () => {
   const [horasUso, setHorasUso] = useState("2");
   const [assigning, setAssigning] = useState(false);
 
-  // Load computers and laboratories from the API
+  // Active assignment of the authenticated USER
+  const [activeAssignment, setActiveAssignment] = useState(null);
+
+  // Determine the authenticated user's role.
+  const userRole = (user?.rol ?? user?.role ?? "").toUpperCase();
+  const isUser = userRole === "USER";
+
+  // Automatically dismiss success and error alerts after 4 seconds.
+  useEffect(() => {
+    if (!success && !error) return;
+
+    const timer = setTimeout(() => {
+      setSuccess("");
+      setError("");
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [success, error]);
+
+  // Load computers, laboratories and active assignment from the API.
   const loadData = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const [computerData, labData] = await Promise.all([
+      const requests = [
         api("/api/labs/computers"),
         api("/api/labs/computers/labs"),
-      ]);
+      ];
+
+      // Only USER needs to check their active assignment.
+      if (isUser) {
+        requests.push(api("/api/labs/assignments"));
+      }
+
+      const results = await Promise.all(requests);
+
+      const computerData = results[0];
+      const labData = results[1];
+      const assignmentData = isUser ? results[2] : null;
 
       const computerList = Array.isArray(computerData)
         ? computerData
@@ -75,6 +106,23 @@ const Laboratories = () => {
       } else {
         setSelectedLab("");
       }
+
+      // Find the active assignment of the authenticated USER.
+      if (isUser) {
+        const assignmentList = Array.isArray(assignmentData)
+          ? assignmentData
+          : assignmentData?.assignments ||
+            assignmentData?.data ||
+            [];
+
+        const currentAssignment = assignmentList.find(
+          (assignment) => assignment.estatus === "ASIGNADA"
+        );
+
+        setActiveAssignment(currentAssignment || null);
+      } else {
+        setActiveAssignment(null);
+      }
     } catch (err) {
       console.error("Error loading laboratories:", err);
       setError(
@@ -87,16 +135,16 @@ const Laboratories = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [isUser]);
 
-  // Filter computers by selected laboratory
+  // Filter computers by selected laboratory.
   const filteredComputers = useMemo(() => {
     return computers.filter(
       (computer) => computer.laboratorio === selectedLab
     );
   }, [computers, selectedLab]);
 
-  // Calculate statistics for the selected laboratory
+  // Calculate statistics for the selected laboratory.
   const statistics = useMemo(() => {
     return {
       available: filteredComputers.filter(
@@ -113,7 +161,7 @@ const Laboratories = () => {
     };
   }, [filteredComputers]);
 
-  // Status information
+  // Status information.
   const getStatus = (status) => {
     switch (status) {
       case "DISPONIBLE":
@@ -146,7 +194,7 @@ const Laboratories = () => {
     }
   };
 
-  // Laboratory selector icons
+  // Laboratory selector icons.
   const getLabIcon = (lab) => {
     if (lab === "Redes") {
       return Layers;
@@ -155,9 +203,20 @@ const Laboratories = () => {
     return Monitor;
   };
 
-  // Open assignment modal
+  // Open assignment modal.
   const handleSelectComputer = (computer) => {
+    // ADMIN can only view laboratories and computers.
+    if (!isUser) return;
+
     if (computer.estatus !== "DISPONIBLE") return;
+
+    // A USER cannot request another computer while having an active assignment.
+    if (activeAssignment) {
+      setSelectedComputer(null);
+      setSuccess("");
+      setError("ACTIVE_ASSIGNMENT");
+      return;
+    }
 
     setSelectedComputer(computer);
     setMateria("");
@@ -166,7 +225,7 @@ const Laboratories = () => {
     setSuccess("");
   };
 
-  // Close assignment modal
+  // Close assignment modal.
   const closeAssignmentModal = () => {
     if (assigning) return;
 
@@ -175,11 +234,21 @@ const Laboratories = () => {
     setHorasUso("2");
   };
 
-  // Create computer assignment
+  // Create computer assignment.
   const handleAssignment = async (event) => {
     event.preventDefault();
 
+    // Only USER can create assignments.
+    if (!isUser) return;
+
     if (!selectedComputer) return;
+
+    // Check again before sending the request.
+    if (activeAssignment) {
+      setSelectedComputer(null);
+      setError("ACTIVE_ASSIGNMENT");
+      return;
+    }
 
     if (!materia.trim()) {
       setError("Please enter the subject.");
@@ -241,16 +310,109 @@ const Laboratories = () => {
   return (
     <div className="laboratories-page">
 
-      {/* Success and error messages */}
+      {/* Success alert */}
       {success && (
-        <div className="laboratory-feedback success">
-          {success}
+        <div
+          className="laboratory-alert laboratory-success-alert"
+          role="alert"
+        >
+          <div className="laboratory-alert-icon success-icon">
+            <CheckCircle size={25} />
+          </div>
+
+          <div className="laboratory-alert-content">
+            <span className="laboratory-alert-label">
+              SUCCESS
+            </span>
+
+            <h3>Computer assigned successfully!</h3>
+
+            <p>{success}</p>
+          </div>
+
+          <button
+            type="button"
+            className="laboratory-alert-close"
+            onClick={() => setSuccess("")}
+            aria-label="Close success alert"
+          >
+            <X size={20} />
+          </button>
         </div>
       )}
 
-      {error && (
-        <div className="laboratory-feedback error">
-          {error}
+      {/* Active assignment warning */}
+      {error === "ACTIVE_ASSIGNMENT" && (
+        <div
+          className="laboratory-alert laboratory-warning-alert"
+          role="alert"
+        >
+          <div className="laboratory-alert-icon warning-icon">
+            <AlertTriangle size={25} />
+          </div>
+
+          <div className="laboratory-alert-content">
+            <span className="laboratory-alert-label">
+              ACTION NOT ALLOWED
+            </span>
+
+            <h3>
+              You already have an assigned computer
+            </h3>
+
+            <p>
+              You already have an active computer assignment.
+              To request another computer, you must first release
+              the equipment you are currently using.
+            </p>
+
+            <div className="laboratory-alert-hint">
+              <Monitor size={18} />
+              <span>
+                Go to My Active Session and select
+                "Release Computer".
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="laboratory-alert-close"
+            onClick={() => setError("")}
+            aria-label="Close warning alert"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
+
+      {/* General error alert */}
+      {error && error !== "ACTIVE_ASSIGNMENT" && (
+        <div
+          className="laboratory-alert laboratory-error-alert"
+          role="alert"
+        >
+          <div className="laboratory-alert-icon error-icon">
+            <XCircle size={25} />
+          </div>
+
+          <div className="laboratory-alert-content">
+            <span className="laboratory-alert-label">
+              ERROR
+            </span>
+
+            <h3>Something went wrong</h3>
+            <p>{error}</p>
+          </div>
+
+          <button
+            type="button"
+            className="laboratory-alert-close"
+            onClick={() => setError("")}
+            aria-label="Close error alert"
+          >
+            <X size={20} />
+          </button>
         </div>
       )}
 
@@ -350,13 +512,23 @@ const Laboratories = () => {
               return (
                 <article
                   className={`laboratory-computer-card ${
-                    isAvailable ? "computer-selectable" : ""
+                    isAvailable && isUser
+                      ? "computer-selectable"
+                      : ""
                   }`}
                   key={computer.id}
-                  role={isAvailable ? "button" : undefined}
-                  tabIndex={isAvailable ? 0 : undefined}
+                  role={
+                    isAvailable && isUser
+                      ? "button"
+                      : undefined
+                  }
+                  tabIndex={
+                    isAvailable && isUser
+                      ? 0
+                      : undefined
+                  }
                   aria-label={
-                    isAvailable
+                    isAvailable && isUser
                       ? `Assign ${computer.numeroInventario}`
                       : undefined
                   }
@@ -364,7 +536,9 @@ const Laboratories = () => {
                   onKeyDown={(event) => {
                     if (
                       isAvailable &&
-                      (event.key === "Enter" || event.key === " ")
+                      isUser &&
+                      (event.key === "Enter" ||
+                        event.key === " ")
                     ) {
                       event.preventDefault();
                       handleSelectComputer(computer);
@@ -402,7 +576,7 @@ const Laboratories = () => {
       </section>
 
       {/* Computer assignment modal */}
-      {selectedComputer && (
+      {selectedComputer && isUser && (
         <div
           className="lab-assignment-modal-overlay"
           onClick={closeAssignmentModal}

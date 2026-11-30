@@ -563,3 +563,254 @@
     width: 100% !important;
   }
 }
+
+/* =========================================
+   LABORATORY ALERTS
+========================================= */
+
+.laboratory-alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  padding: 17px 20px;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+  border-left-width: 5px;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(20, 39, 71, 0.08);
+  animation: laboratoryAlertEnter 0.35s ease both;
+  overflow: hidden;
+}
+
+.laboratory-alert-icon {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.laboratory-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.laboratory-alert-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.laboratory-alert-content h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.laboratory-alert-content p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.laboratory-alert-close {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* =========================================
+   SUCCESS ALERT
+========================================= */
+
+.laboratory-success-alert {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  border-left-color: #10B981;
+  color: #065F46;
+}
+
+.success-icon {
+  color: #059669;
+  background: #D1FAE5;
+}
+
+.laboratory-success-alert .laboratory-alert-label {
+  color: #059669;
+}
+
+.laboratory-success-alert .laboratory-alert-content h3 {
+  color: #065F46;
+}
+
+.laboratory-success-alert .laboratory-alert-content p {
+  color: #047857;
+}
+
+.laboratory-success-alert .laboratory-alert-close {
+  color: #059669;
+}
+
+.laboratory-success-alert .laboratory-alert-close:hover {
+  background: #D1FAE5;
+}
+
+/* =========================================
+   WARNING ALERT - ACTIVE ASSIGNMENT
+========================================= */
+
+.laboratory-warning-alert {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  border-left-color: #D97706;
+  color: #92400E;
+}
+
+.warning-icon {
+  color: #D97706;
+  background: #FEF3C7;
+}
+
+.laboratory-warning-alert .laboratory-alert-label {
+  color: #B45309;
+}
+
+.laboratory-warning-alert .laboratory-alert-content h3 {
+  color: #92400E;
+}
+
+.laboratory-warning-alert .laboratory-alert-content p {
+  color: #A16207;
+}
+
+.laboratory-alert-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.laboratory-alert-hint svg {
+  flex-shrink: 0;
+}
+
+.laboratory-warning-alert .laboratory-alert-close {
+  color: #B45309;
+}
+
+.laboratory-warning-alert .laboratory-alert-close:hover {
+  background: #FEF3C7;
+}
+
+/* =========================================
+   ERROR ALERT
+========================================= */
+
+.laboratory-error-alert {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  border-left-color: #DC2626;
+  color: #991B1B;
+}
+
+.error-icon {
+  color: #DC2626;
+  background: #FEE2E2;
+}
+
+.laboratory-error-alert .laboratory-alert-label {
+  color: #DC2626;
+}
+
+.laboratory-error-alert .laboratory-alert-content h3 {
+  color: #991B1B;
+}
+
+.laboratory-error-alert .laboratory-alert-content p {
+  color: #B91C1C;
+}
+
+.laboratory-error-alert .laboratory-alert-close {
+  color: #DC2626;
+}
+
+.laboratory-error-alert .laboratory-alert-close:hover {
+  background: #FEE2E2;
+}
+
+/* =========================================
+   ALERT ANIMATIONS
+========================================= */
+
+@keyframes laboratoryAlertEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - ALERTS
+========================================= */
+
+@media (max-width: 600px) {
+  .laboratory-alert {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .laboratory-alert-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .laboratory-alert-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .laboratory-alert-content h3 {
+    font-size: 13px;
+  }
+
+  .laboratory-alert-content p {
+    font-size: 11px;
+  }
+
+  .laboratory-alert-hint {
+    align-items: flex-start;
+    font-size: 11px;
+  }
+
+  .laboratory-alert-close {
+    width: 25px;
+    height: 25px;
+  }
+}
