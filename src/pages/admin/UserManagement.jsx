@@ -4,11 +4,20 @@ import {
   RefreshCw,
   Users,
   UserRound,
+  Pencil,
+  UserX,
+  UserCheck,
+  X,
+  Save,
+  Eye,
+  ShieldCheck,
 } from "lucide-react";
 
 import {
   getUsers,
   getUserById,
+  updateUserRole,
+  updateUserStatus,
 } from "../../services/adminService";
 
 import "../../styles/admin/user-management.css";
@@ -17,11 +26,34 @@ const UserManagement = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+
   const [selectedUser, setSelectedUser] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
+  const [editingUser, setEditingUser] = useState(null);
+  const [selectedRole, setSelectedRole] = useState("");
+
+  const [saving, setSaving] = useState(false);
+  const [changingStatus, setChangingStatus] = useState(null);
+
+  // Automatically dismiss alerts.
+  useEffect(() => {
+    if (!success && !error) return;
+
+    const timer = setTimeout(() => {
+      setSuccess("");
+      setError("");
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [success, error]);
+
+  // Load registered users.
   const loadUsers = async () => {
     try {
       setLoading(true);
@@ -43,9 +75,11 @@ const UserManagement = () => {
     loadUsers();
   }, []);
 
+  // Open user details.
   const openUserDetail = async (id) => {
     try {
       setDetailLoading(true);
+      setSelectedUser(null);
       setError("");
 
       const data = await getUserById(id);
@@ -58,6 +92,145 @@ const UserManagement = () => {
     }
   };
 
+  // Open role editor.
+  const openEditModal = (user) => {
+    setEditingUser(user);
+    setSelectedRole(user.rol || "USER");
+    setSelectedUser(null);
+    setError("");
+    setSuccess("");
+  };
+
+  // Close role editor.
+  const closeEditModal = () => {
+    if (saving) return;
+
+    setEditingUser(null);
+    setSelectedRole("");
+  };
+
+  // Save role changes.
+  const handleUpdateRole = async (event) => {
+    event.preventDefault();
+
+    if (!editingUser || !selectedRole) return;
+
+    if (!["USER", "ADMIN"].includes(selectedRole)) {
+      setError("Please select a valid role.");
+      return;
+    }
+
+    if (selectedRole === editingUser.rol) {
+      setError("Select a different role before saving.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      // The API receives the role change.
+      const response = await updateUserRole(editingUser.id, {
+        rol: selectedRole,
+      });
+
+      const updatedUser = response.user || response;
+
+      // Update the table immediately.
+      setUsers((currentUsers) =>
+        currentUsers.map((user) =>
+          user.id === editingUser.id
+            ? {
+                ...user,
+                ...updatedUser,
+                rol: updatedUser.rol || selectedRole,
+              }
+            : user
+        )
+      );
+
+      setSelectedUser((current) =>
+        current?.id === editingUser.id
+          ? {
+              ...current,
+              ...updatedUser,
+              rol: updatedUser.rol || selectedRole,
+            }
+          : current
+      );
+
+      setEditingUser(null);
+      setSelectedRole("");
+
+      setSuccess("User role updated successfully!");
+    } catch (err) {
+      setError(err.message || "Unable to update user role.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Activate or deactivate an account.
+  const handleToggleStatus = async (user) => {
+    const nextStatus = !user.activo;
+
+    const confirmation = window.confirm(
+      nextStatus
+        ? `Are you sure you want to reactivate ${user.nombre}'s account?`
+        : `Are you sure you want to deactivate ${user.nombre}'s account?`
+    );
+
+    if (!confirmation) return;
+
+    try {
+      setChangingStatus(user.id);
+      setError("");
+      setSuccess("");
+
+      const response = await updateUserStatus(user.id, {
+        activo: nextStatus,
+      });
+
+      const updatedUser = response.user || response;
+
+      setUsers((currentUsers) =>
+        currentUsers.map((item) =>
+          item.id === user.id
+            ? {
+                ...item,
+                ...updatedUser,
+                activo: nextStatus,
+              }
+            : item
+        )
+      );
+
+      setSelectedUser((current) =>
+        current?.id === user.id
+          ? {
+              ...current,
+              ...updatedUser,
+              activo: nextStatus,
+            }
+          : current
+      );
+
+      setSuccess(
+        nextStatus
+          ? "User account reactivated successfully!"
+          : "User account deactivated successfully!"
+      );
+    } catch (err) {
+      setError(
+        err.message || "Unable to update account status."
+      );
+    } finally {
+      setChangingStatus(null);
+    }
+  };
+
+  // Filter users.
   const filteredUsers = users.filter((user) => {
     const term = search.toLowerCase();
 
@@ -69,7 +242,12 @@ const UserManagement = () => {
     const matchesRole =
       !filterRole || user.rol === filterRole;
 
-    return matchesSearch && matchesRole;
+    const matchesStatus =
+      !filterStatus ||
+      (filterStatus === "ACTIVE" && user.activo) ||
+      (filterStatus === "INACTIVE" && !user.activo);
+
+    return matchesSearch && matchesRole && matchesStatus;
   });
 
   const formatDate = (date) => {
@@ -81,6 +259,47 @@ const UserManagement = () => {
   return (
     <section className="user-management-page">
 
+      {/* Success alert */}
+      {success && (
+        <div className="user-alert user-success-alert" role="alert">
+          <UserCheck size={22} />
+
+          <div className="user-alert-content">
+            <strong>SUCCESS</strong>
+            <p>{success}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSuccess("")}
+            aria-label="Close alert"
+          >
+            <X size={19} />
+          </button>
+        </div>
+      )}
+
+      {/* Error alert */}
+      {error && (
+        <div className="user-alert user-error-alert" role="alert">
+          <UserX size={22} />
+
+          <div className="user-alert-content">
+            <strong>ERROR</strong>
+            <p>{error}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Close alert"
+          >
+            <X size={19} />
+          </button>
+        </div>
+      )}
+
+      {/* Page heading */}
       <div className="user-management-heading">
         <div>
           <h2>User Management</h2>
@@ -91,16 +310,14 @@ const UserManagement = () => {
           type="button"
           className="user-refresh"
           onClick={loadUsers}
+          disabled={loading}
         >
           <RefreshCw size={17} />
           Refresh
         </button>
       </div>
 
-      {error && (
-        <div className="user-error">{error}</div>
-      )}
-
+      {/* Summary */}
       <div className="user-summary">
         <div className="user-summary-icon">
           <Users size={23} />
@@ -112,6 +329,7 @@ const UserManagement = () => {
         </div>
       </div>
 
+      {/* Search and filters */}
       <div className="user-toolbar">
         <div className="user-search">
           <Search size={18} />
@@ -131,10 +349,19 @@ const UserManagement = () => {
           <option value="ADMIN">Administrator</option>
           <option value="USER">User</option>
         </select>
+
+        <select
+          value={filterStatus}
+          onChange={(event) => setFilterStatus(event.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
       </div>
 
+      {/* Users table */}
       <div className="user-table-card">
-
         <div className="user-table-heading">
           <div>
             <h3>Registered Users</h3>
@@ -161,7 +388,7 @@ const UserManagement = () => {
                   <th>Role</th>
                   <th>Status</th>
                   <th>Member Since</th>
-                  <th>Action</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -202,13 +429,54 @@ const UserManagement = () => {
                     <td>{formatDate(user.createdAt)}</td>
 
                     <td>
-                      <button
-                        type="button"
-                        className="user-view-button"
-                        onClick={() => openUserDetail(user.id)}
-                      >
-                        View details
-                      </button>
+                      <div className="user-action-buttons">
+                        <button
+                          type="button"
+                          className="user-view-button"
+                          onClick={() => openUserDetail(user.id)}
+                          title="View details"
+                          aria-label="View details"
+                        >
+                          <Eye size={16} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="user-edit-button"
+                          onClick={() => openEditModal(user)}
+                          title="Change role"
+                          aria-label="Change role"
+                        >
+                          <Pencil size={16} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className={
+                            user.activo
+                              ? "user-deactivate-button"
+                              : "user-reactivate-button"
+                          }
+                          onClick={() => handleToggleStatus(user)}
+                          disabled={changingStatus === user.id}
+                          title={
+                            user.activo
+                              ? "Deactivate account"
+                              : "Reactivate account"
+                          }
+                          aria-label={
+                            user.activo
+                              ? "Deactivate account"
+                              : "Reactivate account"
+                          }
+                        >
+                          {user.activo ? (
+                            <UserX size={16} />
+                          ) : (
+                            <UserCheck size={16} />
+                          )}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -218,10 +486,18 @@ const UserManagement = () => {
         )}
       </div>
 
+      {/* User details modal */}
       {(selectedUser || detailLoading) && (
-        <div className="user-detail-overlay">
-          <div className="user-detail-modal">
-
+        <div
+          className="user-detail-overlay"
+          onClick={() => {
+            if (!detailLoading) setSelectedUser(null);
+          }}
+        >
+          <div
+            className="user-detail-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="user-detail-heading">
               <div>
                 <h3>User Details</h3>
@@ -233,7 +509,7 @@ const UserManagement = () => {
                 onClick={() => setSelectedUser(null)}
                 aria-label="Close"
               >
-                ×
+                <X size={20} />
               </button>
             </div>
 
@@ -273,9 +549,130 @@ const UserManagement = () => {
                   <span>Member Since</span>
                   <strong>{formatDate(selectedUser?.createdAt)}</strong>
                 </div>
+
+                <div className="user-detail-actions">
+                  <button
+                    type="button"
+                    className="user-edit-button"
+                    onClick={() => openEditModal(selectedUser)}
+                  >
+                    <ShieldCheck size={16} />
+                    Change Role
+                  </button>
+
+                  <button
+                    type="button"
+                    className={
+                      selectedUser.activo
+                        ? "user-deactivate-button"
+                        : "user-reactivate-button"
+                    }
+                    onClick={() => handleToggleStatus(selectedUser)}
+                    disabled={changingStatus === selectedUser.id}
+                  >
+                    {selectedUser.activo ? (
+                      <>
+                        <UserX size={16} />
+                        Deactivate Account
+                      </>
+                    ) : (
+                      <>
+                        <UserCheck size={16} />
+                        Reactivate Account
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
 
+      {/* Change role modal */}
+      {editingUser && (
+        <div
+          className="user-detail-overlay"
+          onClick={closeEditModal}
+        >
+          <div
+            className="user-edit-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="user-detail-heading">
+              <div>
+                <h3>Change User Role</h3>
+                <p>Update the permissions of this account.</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeEditModal}
+                disabled={saving}
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateRole}>
+              <div className="user-role-user-info">
+                <div className="user-table-avatar">
+                  <UserRound size={20} />
+                </div>
+
+                <div>
+                  <strong>{editingUser.nombre}</strong>
+                  <span>{editingUser.email}</span>
+                </div>
+              </div>
+
+              <div className="user-edit-form-group">
+                <label htmlFor="edit-user-role">
+                  Account Role
+                </label>
+
+                <select
+                  id="edit-user-role"
+                  value={selectedRole}
+                  onChange={(event) =>
+                    setSelectedRole(event.target.value)
+                  }
+                  required
+                >
+                  <option value="USER">USER</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </div>
+
+              <div className="user-role-description">
+                {selectedRole === "ADMIN"
+                  ? "Administrator: can access administrative functions."
+                  : "User: has standard system permissions."}
+              </div>
+
+              <div className="user-edit-modal-actions">
+                <button
+                  type="button"
+                  className="user-cancel-edit"
+                  onClick={closeEditModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="user-save-edit"
+                  disabled={
+                    saving || selectedRole === editingUser.rol
+                  }
+                >
+                  <Save size={16} />
+                  {saving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

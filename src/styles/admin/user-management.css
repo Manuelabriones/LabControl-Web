@@ -35,7 +35,21 @@
   background: white;
   color: #526177;
   cursor: pointer;
+  transition: 0.2s ease;
 }
+
+.user-refresh:hover {
+  background: #f1f6fc;
+}
+
+.user-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   USER SUMMARY
+========================================= */
 
 .user-summary {
   display: flex;
@@ -73,6 +87,10 @@
   font-size: 25px;
 }
 
+/* =========================================
+   SEARCH AND FILTERS
+========================================= */
+
 .user-toolbar {
   display: flex;
   gap: 12px;
@@ -90,6 +108,11 @@
   color: #8290a3;
 }
 
+.user-search:focus-within {
+  border-color: #2878d0;
+  box-shadow: 0 0 0 3px #2878d01a;
+}
+
 .user-search input {
   width: 100%;
   padding: 12px 0;
@@ -105,7 +128,16 @@
   border-radius: 9px;
   background: white;
   color: #526177;
+  outline: none;
 }
+
+.user-toolbar select:focus {
+  border-color: #2878d0;
+}
+
+/* =========================================
+   USERS TABLE
+========================================= */
 
 .user-table-card {
   overflow: hidden;
@@ -147,6 +179,10 @@
   white-space: nowrap;
 }
 
+.user-table tbody tr:hover {
+  background: #fafcff;
+}
+
 .user-name-cell {
   display: flex;
   align-items: center;
@@ -162,10 +198,15 @@
   place-items: center;
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #edf3fc;
   color: #3979bd;
 }
+
+/* =========================================
+   ROLE AND STATUS
+========================================= */
 
 .user-role,
 .user-status {
@@ -196,6 +237,39 @@
   color: #c33e3e;
 }
 
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.user-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.user-action-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.user-action-buttons button:hover {
+  transform: translateY(-1px);
+}
+
+.user-action-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .user-view-button {
   padding: 7px 11px;
   border: 1px solid #dce5ef;
@@ -211,6 +285,40 @@
   background: #f1f6fc;
 }
 
+.user-edit-button {
+  color: #2878d0;
+  background: #e8f2ff;
+  border-color: #d5e8ff !important;
+}
+
+.user-edit-button:hover {
+  background: #d6e9ff;
+}
+
+.user-deactivate-button {
+  color: #c33e3e;
+  background: #ffebeb;
+  border-color: #ffd6d6 !important;
+}
+
+.user-deactivate-button:hover {
+  background: #ffdddd;
+}
+
+.user-reactivate-button {
+  color: #13865c;
+  background: #e4f7ed;
+  border-color: #c9eedb !important;
+}
+
+.user-reactivate-button:hover {
+  background: #d2f1df;
+}
+
+/* =========================================
+   EMPTY AND LOADING STATES
+========================================= */
+
 .user-empty {
   display: flex;
   flex-direction: column;
@@ -225,6 +333,10 @@
   color: #142d4e;
 }
 
+/* =========================================
+   USER DETAIL MODAL
+========================================= */
+
 .user-detail-overlay {
   position: fixed;
   inset: 0;
@@ -233,20 +345,25 @@
   place-items: center;
   padding: 20px;
   background: #10243d80;
+  box-sizing: border-box;
 }
 
 .user-detail-modal {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
   padding: 25px;
   border-radius: 15px;
   background: white;
   box-shadow: 0 15px 50px #0002;
+  box-sizing: border-box;
 }
 
 .user-detail-heading {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 20px;
 }
 
@@ -262,6 +379,9 @@
 }
 
 .user-detail-heading button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   border: none;
@@ -270,6 +390,10 @@
   color: #526177;
   font-size: 21px;
   cursor: pointer;
+}
+
+.user-detail-heading button:hover {
+  background: #e5ebf3;
 }
 
 .user-detail-content {
@@ -296,7 +420,7 @@
   text-align: center;
 }
 
-.user-detail-content > div:not(.user-detail-avatar) {
+.user-detail-content > div:not(.user-detail-avatar):not(.user-detail-actions) {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -316,13 +440,268 @@
   overflow-wrap: anywhere;
 }
 
-.user-error {
-  padding: 12px 15px;
-  border-radius: 8px;
-  background: #fff0f0;
-  color: #bd3434;
+/* =========================================
+   USER DETAIL ACTIONS
+========================================= */
+
+.user-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.user-detail-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =========================================
+   CHANGE ROLE MODAL
+========================================= */
+
+.user-edit-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 15px 50px #0002;
+  box-sizing: border-box;
+}
+
+.user-edit-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-role-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+
+.user-role-user-info > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.user-role-user-info strong {
+  color: #142d4e;
   font-size: 13px;
 }
+
+.user-role-user-info span {
+  color: #8490a2;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.user-edit-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.user-edit-form-group label {
+  color: #35465d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.user-edit-form-group select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #35465d;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.user-edit-form-group select:focus {
+  border-color: #2878d0;
+  box-shadow: 0 0 0 3px #2878d01a;
+}
+
+.user-role-description {
+  padding: 12px;
+  border-radius: 8px;
+  background: #e8f2ff;
+  color: #2868a5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   MODAL ACTIONS
+========================================= */
+
+.user-edit-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.user-edit-modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 41px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.user-cancel-edit {
+  border: 1px solid #dfe6ef;
+  background: white;
+  color: #526177;
+}
+
+.user-cancel-edit:hover {
+  background: #f5f7fa;
+}
+
+.user-save-edit {
+  border: 1px solid #2878d0;
+  background: #2878d0;
+  color: white;
+}
+
+.user-save-edit:hover {
+  background: #1d65b5;
+}
+
+.user-edit-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SUCCESS AND ERROR ALERTS
+========================================= */
+
+.user-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-left-width: 5px;
+  border-radius: 10px;
+  animation: userAlertEnter 0.3s ease both;
+  box-shadow: 0 4px 12px #142d4e0d;
+}
+
+.user-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-alert strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.user-alert p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.user-alert > button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.user-success-alert {
+  color: #065f46;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  border-left-color: #10b981;
+}
+
+.user-success-alert > svg,
+.user-success-alert strong,
+.user-success-alert > button {
+  color: #059669;
+}
+
+.user-success-alert > button:hover {
+  background: #d1fae5;
+}
+
+.user-error-alert {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+}
+
+.user-error-alert > svg,
+.user-error-alert strong,
+.user-error-alert > button {
+  color: #dc2626;
+}
+
+.user-error-alert > button:hover {
+  background: #fee2e2;
+}
+
+@keyframes userAlertEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 650px) {
   .user-management-heading {
@@ -336,5 +715,26 @@
 
   .user-toolbar select {
     width: 100%;
+  }
+
+  .user-detail-actions {
+    flex-direction: column;
+  }
+
+  .user-detail-actions button {
+    width: 100%;
+  }
+
+  .user-edit-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .user-edit-modal-actions button {
+    width: 100%;
+  }
+
+  .user-detail-modal,
+  .user-edit-modal {
+    padding: 20px;
   }
 }

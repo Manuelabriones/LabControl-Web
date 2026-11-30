@@ -1,4 +1,3 @@
-
 import { api } from "./api";
 
 // ==============================
@@ -99,7 +98,7 @@ export const getUserById = (id) => {
   return api(`/api/users/${id}`);
 };
 
-// Cambiar rol
+// Cambiar rol de usuario (USER / ADMIN)
 export const updateUserRole = (id, roleData) => {
   return api(`/api/users/${id}/role`, {
     method: "PATCH",
